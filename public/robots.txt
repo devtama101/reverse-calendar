@@ -1,0 +1,10 @@
+# Reverse Calendar - robots.txt
+# https://reverse-calendar.webartisan.id
+
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /dashboard/
+
+Sitemap: https://reverse-calendar.webartisan.id/sitemap.xml

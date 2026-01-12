@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  password      String
+  name          String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  // Relations
+  timeEntries   TimeEntry[]
+  weeklyBudgets WeeklyBudget[]
+  passwordResets PasswordReset[]
+}
+
+model Category {
+  id            String       @id @default(cuid())
+  name          String       @unique
+  color         String
+  icon          String
+  order         Int          @default(0)
+  createdAt     DateTime     @default(now())
+
+  // Relations
+  timeEntries   TimeEntry[]
+  weeklyBudgets WeeklyBudget[]
+}
+
+model TimeEntry {
+  id          String   @id @default(cuid())
+  description String
+  startTime   DateTime
+  endTime     DateTime
+  duration    Int      // in minutes
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  @@index([userId])
+  @@index([categoryId])
+  @@index([startTime])
+}
+
+model WeeklyBudget {
+  id           String   @id @default(cuid())
+  weekStart    DateTime // Start of the week (Monday)
+  budgetMinutes Int     // Budget in minutes
+  actualMinutes Int     @default(0) // Actual time spent in minutes
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+
+  @@unique([userId, categoryId, weekStart])
+  @@index([userId])
+  @@index([weekStart])
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expires   DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  // Relations
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+}
